@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rink planner</title>
+<meta name="description" content="Find outdoor skating and shinny times at Toronto's outdoor rinks and build your own schedule.">
+<meta name="apple-mobile-web-app-title" content="Rinks"><meta name="theme-color" content="#12409f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1830);--ink:light-dark(#10203f,#eef4ff);--dim:light-dark(#52607c,#a9b8d6);--line:light-dark(#d5dfee,#28395c);--blue:light-dark(#12409f,#1b4db8);--link:light-dark(#12409f,#9dbdff);--red:#cc1f36;--redtext:light-dark(#b3152b,#ff98a4);--pick:light-dark(#e3edff,#1a315f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.t{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.w{max-width:760px;margin:auto;padding-inline:16px}a{color:var(--link)}small{font-size:14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden;border-bottom:4px solid var(--red)}
+header svg{position:absolute;right:-30px;top:-34px;height:210px;opacity:.34}
+header .w{position:relative;padding-block:8px 7px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}h1{font-size:24px}header p{margin:0;font-size:13px}
+</style>
+<header><svg viewBox="0 0 210 210" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><circle cx="105" cy="105" r="62"/><circle cx="105" cy="105" r="5" fill="#fff"/><path d="M105 0V210" stroke-width="7"/><path d="M0 0V210M210 0V210" stroke-width="5"/></svg>
+<div class="w"><h1>Rink planner</h1><p id="fresh">Toronto outdoor rinks</p></div></header>
+<style>
+#top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-bottom:8px}
+#days{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:760px;margin:auto;scrollbar-width:none}
+#days button{flex:none;width:50px;min-height:46px;border:1px solid var(--line);border-radius:9px;background:none;padding:3px 0;line-height:1.1}
+#days b{display:block;font:700 19px/1.1 "Barlow Semi Condensed",sans-serif}#days span{font-size:13px}
+#days [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;font-weight:500}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:14px;color:var(--dim)}label input,label select{display:block;width:100%;height:44px;margin-top:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
+#count{margin:8px 0 0;font-size:14px;color:var(--dim)}
+.rink{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:6px}.rh{display:flex;gap:8px;align-items:start}.rh>div{flex:1}h3{font-size:20px}.rh small{font-size:13px;display:block}
+.star{width:44px;height:44px;border:0;background:none;flex:none;padding:10px;margin:-8px -8px 0 0}.star svg{width:24px;fill:none;stroke:var(--dim);stroke-width:2}.star[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.s{display:grid;grid-template-columns:128px minmax(0,1fr) 28px;gap:10px;align-items:center;width:100%;min-height:44px;line-height:1.2;text-align:start;border:0;border-radius:8px;background:none;padding:4px 8px;margin-inline:-8px;width:calc(100% + 16px)}
+.s .t{font-size:17px}.s small{display:block}.s i{width:28px;height:28px;border:2px solid var(--link);border-radius:50%;display:grid;place-items:center;font:600 20px/1 Barlow,sans-serif;color:var(--link)}
+.s[aria-pressed=true]{background:var(--pick)}.s[aria-pressed=true] i{background:var(--blue);border-color:var(--blue);color:#fff;font-size:15px}
+.warn{color:var(--redtext);font-size:14px;font-weight:600;margin:2px 0}
+.big{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:600;margin-top:16px}
+.empty{padding:32px 0;color:var(--dim)}
+</style>
+<main id="find">
+<style>
+#fb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 6px 0 12px;text-align:start}
+#sum{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}#fb b{flex:none;background:var(--blue);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;font-size:15px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;overflow:auto}dialog::backdrop{background:#0a142a99}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px}.dh button{border:0;background:none;color:var(--link);font-weight:600;min-height:44px}
+.df{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));margin-top:14px}.df button{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600}
+</style><div id="top"><div id="days" role="group" aria-label="Day"></div><div class="w"><button id="fb" aria-haspopup="dialog"><span id="sum"></span><b>Filters</b></button></div></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt" tabindex="-1" autofocus style="outline:0">Filters</h2><button id="clear">Clear all</button></div>
+<style>
+#loc{display:flex;gap:8px;align-items:end;margin-bottom:4px}#loc label{flex:1}#loc button{height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:600}
+#where{margin:4px 0 10px;font-size:14px;color:var(--dim)}
+</style><div class="w"><form id="loc"><label>Your location<input id="place" type="text" list="places" autocomplete="off" enterkeyhint="search" placeholder="Postal code, address or place"></label><button>Go</button></form><button id="me" type="button" class="big" style="margin:8px 0 0;min-height:44px">Use my location</button><datalist id="places"></datalist>
+<p id="where" aria-live="polite"></p>
+<div class="chips" id="radius" role="group" aria-label="Distance"></div>
+<div class="chips" id="types" role="group" aria-label="Activity"></div>
+<style>
+fieldset{border:0;margin:0 0 12px;padding:0}legend{font-size:14px;color:var(--dim);padding:0}
+#ages{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));column-gap:10px}
+#ages label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}
+#ages input{width:22px;height:22px;margin:0;flex:none;display:inline-block;accent-color:var(--blue)}#ages label:has(:disabled){color:var(--dim)}
+</style><fieldset><legend>Age groups (none checked shows everyone)</legend><div id="ages"></div></fieldset>
+<div class="f"><label>Time<select id="time"><option value="">Any time</option><option value="0-720">Morning</option><option value="720-1020">Afternoon</option><option value="1020-1440">After 5 PM</option></select></label>
+<label>Rink name<input id="q" type="search" placeholder="Search"></label></div>
+<div class="chips" style="margin:12px 0 0"><button id="starred" aria-pressed="false">Starred rinks only</button></div></div>
+<div class="w"><small>Your filters are saved in this browser for next time.</small></div><div class="df"><button id="done">Show sessions</button></div></dialog>
+<div class="w">
+<p id="count" aria-live="polite">Loading rinks…</p><div id="list"></div></div></main>
+<style>
+#mine{padding-top:18px}h2{font-size:26px}.day{font-size:20px;margin:22px 0 6px;padding-top:12px;border-top:4px solid var(--blue)}
+.p{padding:10px 0 12px;border-bottom:1px solid var(--line)}.p .t{font-size:20px}.act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.act a,.act button{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;text-decoration:none;font-weight:600;color:var(--ink)}.act a.o{background:var(--blue);border-color:var(--blue);color:#fff}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:380px;min-height:60px;border:0;border-top:4px solid transparent;background:none;font-weight:600;color:var(--dim)}nav [aria-current=page]{border-color:var(--red);color:var(--ink)}
+</style>
+<style>
+#mine{padding-top:8px}.wh{display:flex;align-items:center;gap:4px;min-height:44px}.wh h2{flex:1;font-size:20px}
+.wh button,.seg button{min-height:44px;min-width:44px;border:1px solid var(--line);background:none;border-radius:9px;font-weight:600;padding:0 10px}.wh button:disabled{opacity:.35}
+.seg{display:flex;margin:6px 0 8px}.seg button{flex:1;min-height:40px;border-radius:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0;border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#grid{--h:38px;display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));margin-inline:-8px;border-bottom:1px solid var(--line)}
+#grid .dh2{border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0;min-height:48px;font-size:13px;line-height:1.15;color:var(--dim)}.dh2 b{display:grid;place-items:center;width:28px;height:28px;margin:1px auto 0;font:700 17px/1 "Barlow Semi Condensed",sans-serif;color:var(--ink);border-radius:50%}.dh2.now b{background:var(--blue);color:#fff}
+.hrs{position:relative}.hrs span{position:absolute;right:4px;font-size:11px;line-height:1;color:var(--dim);transform:translateY(-50%);white-space:nowrap}
+.col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px var(--h))}.col.we{background-color:light-dark(#f5f8fd,#0f1f3b)}
+.ev{position:absolute;overflow:hidden;border:1px solid var(--bg);border-left:3px solid var(--blue);border-radius:5px;background:light-dark(#cfe0ff,#24448a);color:var(--ink);padding:2px 0 0 3px;text-align:start;font-size:12px;line-height:1.1;font-weight:600;font-family:"Barlow Semi Condensed","Arial Narrow",Barlow,sans-serif;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.ev small{display:block;white-space:nowrap;font-size:11px;color:inherit;font-weight:500}.ev.bad{border-left-color:var(--red)}
+.nl{position:absolute;inset-inline:0;height:2px;background:var(--red);z-index:1}
+@media(min-width:600px){.ev{font-size:14px;padding:3px 6px}.ev small{font-size:13px}.hrs span{font-size:12px}#grid{grid-template-columns:44px repeat(7,minmax(0,1fr));margin-inline:0}}
+#det .p{border:0;padding:4px 16px 8px}
+</style>
+<main id="mine" class="w" hidden><div class="seg" role="group" aria-label="View"><button id="vw">Week</button><button id="vl">List</button></div>
+<section id="week"><div class="wh"><h2 id="wt" aria-live="polite"></h2><button id="wn">Today</button><button id="wp" aria-label="Previous week">‹</button><button id="wx" aria-label="Next week">›</button></div><div id="grid"></div><p id="we" style="margin:8px 0 0"><small></small></p></section>
+<div id="picks"></div><button class="big" id="ics" hidden>Save all as a calendar file</button><p id="msg" aria-live="polite"></p>
+<div class="f"><label>Outlook account<select id="acct"><option value="office.com">Work or school</option><option value="live.com">Personal (Outlook.com)</option></select></label></div><p id="sync" style="margin:8px 0 12px"><small>Saved sessions appear here.</small></p><p><small>Session times from the <a href="https://www.toronto.ca/skate">City of Toronto</a>. This is not a City website. Address search © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</small></p></main>
+<dialog id="det" aria-labelledby="dd"><div class="dh"><h2 id="dd" tabindex="-1" autofocus style="outline:0;font-size:20px"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+<nav><button id="n1" aria-current="page">Find ice</button><button id="n2">My schedule</button></nav>
+<script>{
+const $=i=>document.getElementById(i);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p){if(a.startsWith('on'))e[a]=p[a];else if(p[a]!=null&&p[a]!==false)e.setAttribute(a,p[a])}e.append(...k.filter(x=>x!=null&&x!==false));return e};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('rink-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rink-'+k,JSON.stringify(v))}catch{}}};
+const TY=[['All',()=>1],['Leisure skate',n=>/leisure/i.test(n)],['Shinny',n=>/shinny|hockey/i.test(n)],["Women and girls",n=>/women|girls/i.test(n)],['Other',n=>!/leisure|shinny|hockey/i.test(n)]];
+const PL=[['Union Station',43.6453,-79.3806],['Yonge and Bloor',43.6709,-79.3857],['Yonge and Eglinton',43.7068,-79.3983],['North York Centre',43.7683,-79.4127],['High Park station',43.6539,-79.4669],['Kipling station',43.6375,-79.536],['Scarborough Town Centre',43.775,-79.2578]];
+const pad=n=>String(n).padStart(2,'0');
+const tor=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:p.hour*60+ +p.minute}};
+const plus=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',...o}).format(new Date(d+'T12:00:00Z'));
+const clock=m=>`${(m/60|0)%12||12}${m%60?':'+pad(m%60):''}`,ap=m=>m>=720&&m<1440?'PM':'AM';
+const span=(a,b)=>`${clock(a)}${ap(a)==ap(b)?'':' '+ap(a)}–${clock(b)} ${ap(b)}`;
+const utc=(d,m)=>{ // Toronto wall time to a real instant
+  const g=Date.parse(`${d}T${pad(m/60|0)}:${pad(m%60)}:00Z`),z=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',timeZoneName:'longOffset'}).formatToParts(new Date(g)).find(x=>x.type=='timeZoneName').value.match(/([+-])(\d+):(\d+)/);
+  return new Date(g-(z[1]=='-'?-1:1)*(z[2]*60+ +z[3])*60000)};
+let D,byId={},ses={},picks=new Map(LS.get('picks',[]).map(p=>[p.k,p])),stars=new Set(LS.get('stars',[])),shown=12;
+const F=Object.assign({day:'',type:0,time:'',ages:[],open:true,radius:0,loc:{t:'Union Station',la:43.6453,lo:-79.3806},q:'',starred:false,view:'week'},LS.get('filters',{}));
+if(!Array.isArray(F.ages))F.ages=[];delete F.age;
+F.day='';F.q=''; // each visit starts on today, with no rink name typed
+// Filters are kept in this browser
+const KEEP=['type','time','ages','open','starred','radius','loc','view'];let fts=LS.get('fts',0),fj=null,ft;
+const kept=()=>Object.fromEntries(KEEP.map(k=>[k,F[k]]));
+const keep=()=>{const j=JSON.stringify(kept());if(fj===null||j===fj){fj=j;return}fj=j;fts=Date.now();LS.set('filters',kept());LS.set('fts',fts);};
+// The City's age groups: label, then the ages used for matching. Youth matches to 17 so 18+ sessions count as Adult.
+const AG=[['Early Years (0–5)',0,5],['Child (6–12)',6,12],['Youth (13–18)',13,17],['Adult (19–59)',19,59],['Older Adult (60+)',60,97]];
+const ageOK=a=>{if(!F.ages.length)return true;const[x,y]=age(a);if(x==0&&y>=98)return F.open;return F.ages.some(i=>AG[i]&&x<=AG[i][2]&&y>=AG[i][1])};
+const age=a=>{let m;return(m=a.match(/^(\d+) - (\d+)/))?[+m[1],+m[2]]:(m=a.match(/^(\d+)/))?[+m[1],200]:[0,200]};
+const ageText=a=>{const[x,y]=age(a);return x==0&&y>=98?'All ages':y>=98?`Ages ${x}+`:`Ages ${x}–${y}`};
+const km=(a,b,c,d)=>Math.hypot((a-c)*111.2,(b-d)*80.4);
+const save=()=>{LS.set('picks',[...picks.values()]);LS.set('stars',[...stars])};
+const put=save;
+
+function expand(){for(const r of D.rinks){byId[r.id]=r;if(!r.s)continue;for(const g of r.s.split(';')){const[p,es]=g.split('=');for(const e of es.split(',')){const[ds,x]=e.split(' '),[t,m=15]=x.split('/'),[a,b]=t.split('-').map(v=>Math.round(v*15));for(const dd of ds)D.weeks.forEach((w,i)=>{if(!(m>>i&1))return;const d=plus(w,+dd),[n,ag]=D.programs[p];(ses[d]??=[]).push({k:`p-${r.id}-${d}-${a}-${b}-${n.replace(/[^a-z]/gi,'')}`,r:r.id,rn:r.name,ad:r.addr,d,a,b,n,ag})})}}}}
+function toggle(s){if(picks.has(s.k)){picks.delete(s.k);put(s.k,null)}else{const{k,r,rn,ad,d,a,b,n,ag}=s;const v={k,r,rn,ad,d,a,b,n,ag};
+  if(b-a>180){const t=tor(),x=d==t.d?Math.min(b-60,Math.max(a,Math.ceil(t.m/15)*15)):a;v.ua=x;v.ub=Math.min(b,x+120)}picks.set(k,v);wk0=sun(d);put(k,picks.get(k))}draw()}
+const A=p=>p.ua??p.a,B=p=>p.ub??p.b; // your own time inside a long session
+const clash=p=>[...picks.values()].find(o=>o.k!=p.k&&o.d==p.d&&A(o)<B(p)&&A(p)<B(o));
+const setTime=(p,a,b)=>{p=picks.get(p.k)||p;if(b<=a)b=Math.min(p.b,a+60);const v={...p,ua:a,ub:b};picks.set(p.k,v);put(p.k,v);mine()};
+const opts=(x,y,v)=>{const o=[];for(let m=x;m<=y;m+=15)o.push(h('option',{value:m,selected:m==v},`${clock(m)} ${ap(m)}`));return o};
+const alertOf=id=>D.alerts[id]&&(D.alerts[id][0]=='closed'?'Closed: ':'Alert: ')+D.alerts[id][1];
+
+function days(){const t=tor().d,end=plus(D.weeks.at(-1),6),l=[];for(let d=t;d<=end;d=plus(d,1))l.push(d);if(!l.includes(F.day))F.day=l[0]||t;
+ $('days').replaceChildren(...l.map(d=>h('button',{'aria-pressed':d==F.day,onclick(){F.day=d;shown=12;draw();[...$('days').children][l.indexOf(d)].focus({preventScroll:true})}},h('span',{},d==t?'Today':fmt(d,{weekday:'short'})),h('b',{},fmt(d,{day:'numeric'})))));$('days').setAttribute('aria-label','Day, '+fmt(F.day,{month:'long'}))}
+function list(){const now=tor(),{la,lo}=F.loc,far={},[t0,t1]=(F.time||'0-9999').split('-').map(Number),q=F.q.trim().toLowerCase(),g={};let n=0;
+ for(const s of ses[F.day]||[]){if(s.d==now.d&&s.b<=now.m)continue;if(!TY[F.type][1](s.n)||s.a>=t1||s.b<=t0)continue;if(!ageOK(s.ag))continue;
+  if(F.starred&&!stars.has(s.r)||q&&!(s.rn+' '+s.ad).toLowerCase().includes(q))continue;const dk=far[s.r]??=km(byId[s.r].lat,byId[s.r].lng,la,lo);if(F.radius&&dk>F.radius)continue;(g[s.r]??=[]).push(s);n++}
+ const R=Object.keys(g).map(i=>[byId[i],far[i]]).sort((a,b)=>a[1]-b[1]);
+ $('count').textContent=n?`${n} session${n>1?'s':''} at ${R.length} rink${R.length>1?'s':''}${F.radius?` within ${F.radius} km`:''}, ${fmt(F.day,{weekday:'short',month:'short',day:'numeric'})}`:'No sessions match';
+ keep();$('done').textContent=n?`Show ${n} session${n>1?'s':''}`:'No sessions match';sum();
+ $('list').replaceChildren(...R.slice(0,shown).map(([r,d])=>{const al=alertOf(r.id);return h('section',{class:'rink'},
+  h('div',{class:'rh'},h('div',{},h('h3',{},r.name),h('small',{},`${d.toFixed(1)} km · ${r.addr} · `,h('a',{href:`https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-and-recreation-facilities/location/?id=${r.id}`},'City page'),` · ${r.amen}`),al&&h('p',{class:'warn'},al)),
+   (()=>{const b=h('button',{class:'star','aria-pressed':stars.has(r.id),'aria-label':'Star '+r.name,onclick(){stars.has(r.id)?stars.delete(r.id):stars.add(r.id);put('s-'+r.id,stars.has(r.id)?{star:r.id}:null);list()}});b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.700 9.600l6.500-.8z"/></svg>';return b})()),
+  ...g[r.id].sort((a,b)=>a.a-b.a||a.b-b.b).map(s=>h('button',{class:'s','aria-pressed':picks.has(s.k),onclick(){toggle(s)}},h('span',{class:'t'},span(s.a,s.b)),h('span',{},s.n.replace(' (Unsupervised)',''),h('small',{},ageText(s.ag)+(/Unsup/.test(s.n)?' · unsupervised':'')+(s.a<360?' · early time, check with the City':''))),h('i',{'aria-hidden':'true'},picks.has(s.k)?'✓':'+'))))}),
+  ...(R.length>shown?[h('button',{class:'big',onclick(){shown+=15;list()}},`Show more rinks (${R.length-shown} left)`)]:[]),
+  ...(n?[]:none(far)))}
+function none(far){const m=Object.entries(far).filter(x=>x[1]>F.radius).sort((a,b)=>a[1]-b[1])[0],next=m&&F.radius&&([3,5].find(x=>x>=m[1])||0);
+ return[h('p',{class:'empty'},m&&F.radius?`The nearest matching rink is ${byId[m[0]].name}, ${m[1].toFixed(1)} km away.`:'Try another day, or clear a filter.'),m&&F.radius?h('button',{class:'big',style:'margin-top:0',onclick(){F.radius=next;draw()}},next?`Widen to ${next} km`:'Show any distance'):null].filter(Boolean)}
+// Location: places and rinks, then coordinates, then postal codes (all offline), then OpenStreetMap for anything else
+const sum=()=>{const a=[];if(F.starred)a.push('Starred');if(F.type)a.push(TY[F.type][0]);if(F.ages.length)a.push(F.ages.slice().sort().map(i=>AG[i][0].split(' (')[0]).join(', ')+(F.open?'':' only'));if(F.time)a.push($('time').selectedOptions[0].text);if(F.q.trim())a.push('“'+F.q.trim()+'”');
+ $('sum').textContent=[(F.radius?`${F.radius} km of `:'Near ')+F.loc.t,...a].join(' · ')};
+const D0=$('dlg');$('fb').onclick=()=>{D0.showModal();D0.scrollTop=0};$('done').onclick=()=>D0.close();D0.onclick=e=>{if(e.target==D0)D0.close()};D0.onclose=()=>{const y=$('top').offsetTop;if(scrollY>y)scrollTo(0,y)};
+$('clear').onclick=()=>{Object.assign(F,{radius:0,type:0,time:'',ages:[],open:true,q:'',starred:false});shown=12;$('time').value=$('q').value='';for(const e of $('ages').querySelectorAll('input'))e.checked=e.id=='open';$('open').disabled=true;draw()};
+const RD=[[1,'1 km'],[3,'3 km'],[5,'5 km'],[0,'Any distance']];let postal,turn=0;const found={};
+const inTO=(a,b)=>a>43.5&&a<43.95&&b>-79.8&&b<-79;
+const setLoc=(t,la,lo,note='')=>{F.loc={t,la,lo,note};shown=12;where();draw()};
+const where=()=>{$('where').textContent=`Straight-line distance from ${F.loc.t}${F.loc.note?' ('+F.loc.note+')':''}`};
+async function findPlace(q){const l=q.toLowerCase(),pl=PL.find(p=>p[0].toLowerCase()==l),rk=D.rinks.find(x=>x.name.toLowerCase()==l);
+ if(pl)return pl;if(rk)return[rk.name,rk.lat,rk.lng];
+ const co=q.match(/(4[34]\.\d+)[°\sN]*,\s*(-?79\.\d+)/i);if(co&&inTO(+co[1],-Math.abs(co[2])))return['the coordinates you entered',+co[1],-Math.abs(co[2])];
+ const pc=q.toUpperCase().match(/\b([A-Z]\d[A-Z])[ -]?(\d[A-Z]\d)\b/);
+ if(pc){if(!postal){const x=await fetch('postal.json');if(!x.ok)throw Error('Postal codes did not load. Try again.');postal=await x.json()}
+  const c=postal[pc[1]]||'';for(let i=0;i<c.length;i+=9)if(c.slice(i,i+3)==pc[2])return[pc[1]+' '+pc[2],43.5+parseInt(c.slice(i+3,i+6),36)/1e4,-79.8+parseInt(c.slice(i+6,i+9),36)/1e4,'centre of the postal code'];
+  throw Error(`${pc[1]} ${pc[2]} isn’t in the Toronto-area list. Try a nearby address.`)}
+ $('where').textContent='Finding that address…';const key=q.toLowerCase();
+ if(!found[key]){const x=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:/toronto/i.test(q)?q:q+', Toronto',format:'jsonv2',limit:1,countrycodes:'ca',viewbox:'-79.8,43.95,-79,43.5',bounded:1}));
+  if(!x.ok)throw Error('Address search is busy. Try a postal code.');found[key]=(await x.json())[0]||0}
+ const v=found[key];if(!v||!inTO(+v.lat,+v.lon))throw Error('Couldn’t find that. Try a postal code or a street address.');
+ return[q.slice(0,60),+v.lat,+v.lon,'address data © OpenStreetMap']}
+$('me').onclick=()=>{if(!navigator.geolocation)return void($('where').textContent='This browser can’t share your location.');const me=++turn;$('where').textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(p=>{if(me!=turn)return;const{latitude:a,longitude:b}=p.coords;if(!inTO(a,b))return void($('where').textContent='You seem to be outside the Toronto area. Enter a location instead.');$('place').value='';setLoc('your location',+a.toFixed(4),+b.toFixed(4),'as of '+new Date().toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))},
+ e=>{if(me==turn)$('where').textContent=e.code==1?'Location is turned off for this site. You can allow it in your browser settings, or enter a location.':'Couldn’t get your location. Try again, or enter one.'},{timeout:15000,maximumAge:60000})};
+$('loc').onsubmit=async e=>{e.preventDefault();const q=$('place').value.trim(),me=++turn;if(!q)return;$('place').blur();$('me').blur();try{const v=await findPlace(q);if(v&&me==turn)setLoc(...v)}catch(x){if(me==turn)$('where').textContent=x instanceof TypeError?'Address search didn’t respond. Try a postal code.':x.message}};
+$('radius').append(...RD.map(([v,t])=>h('button',{onclick(){F.radius=v;shown=12;draw()}},t)));
+const body=p=>`${p.n}, ${ageText(p.ag)}. Check for closures before leaving: https://www.toronto.ca/skate`;
+const outlook=p=>`https://outlook.${LS.get('acct','office.com')}/calendar/0/deeplink/compose?`+Object.entries({path:'/calendar/action/compose',rru:'addevent',subject:`${p.n.replace(' (Unsupervised)','')} at ${p.rn}`,startdt:utc(p.d,A(p)).toISOString().replace('.000',''),enddt:utc(p.d,B(p)).toISOString().replace('.000',''),location:`${p.rn}, ${p.ad}, Toronto`,body:body(p)}).map(([a,b])=>a+'='+encodeURIComponent(b)).join('&');
+const upcoming=()=>{const t=tor().d;return[...picks.values()].filter(p=>p.d>=t).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:A(a)-A(b))};
+function entry(p){
+  const c=clash(p),gone=ses[p.d]&&!ses[p.d].some(s=>s.k==p.k),al=alertOf(p.r);
+  return h('div',{class:'p'},h('div',{class:'t'},span(A(p),B(p))),h('div',{},`${p.n} at ${p.rn}`),h('small',{},`${p.ad} · ${ageText(p.ag)}`),al&&h('p',{class:'warn'},al),gone&&h('p',{class:'warn'},'The City no longer lists this session'),c&&h('p',{class:'warn'},`Overlaps ${span(A(c),B(c))} at ${c.rn}`),
+   p.b-p.a>60&&h('div',{class:'f',style:'margin-top:8px'},h('label',{},'From',h('select',{onchange(e){setTime(p,+e.target.value,B(p))}},...opts(p.a,p.b-15,A(p)))),h('label',{},'To',h('select',{onchange(e){setTime(p,A(p),+e.target.value)}},...opts(A(p)+15,p.b,B(p))))),
+   p.b-p.a>60&&h('small',{},`Session runs ${span(p.a,p.b)}`),
+   h('div',{class:'act'},h('a',{class:'o',href:outlook(p),target:'_blank',rel:'noopener'},'Add to Outlook'),h('button',{onclick(){toggle(p)}},'Remove')))}
+const sun=d=>plus(d,-new Date(d+'T12:00:00Z').getUTCDay());let wk0=null,openK=null;
+const short=n=>n.replace(/^(North Toronto Memorial).*/,'Eglinton Park').replace(/^Toronto Metropolitan University Square$/,'TMU Square').replace(/^Irving W Chapley.*/,'Chapley').replace(/^Colonel Samuel Smith/,'Sam Smith').replace(/ (Park|Rink|Athletic Grounds|Community Centre|School Grounds|Centre)( East)?$/,'$2');
+function week(){const now=tor(),up=upcoming(),all=[...picks.values()];wk0??=sun(up[0]?.d||now.d);
+ const end=plus(wk0,6),W=all.filter(p=>p.d>=wk0&&p.d<=end),t0=Math.min(9*60,...W.map(A)),t1=Math.max(22*60,...W.map(B)),h0=t0/60|0,h1=Math.ceil(t1/60),y=m=>`calc(var(--h)*${(m-h0*60)/60})`;
+ $('wt').textContent=wk0.slice(0,7)==end.slice(0,7)?fmt(wk0,{month:'short',day:'numeric'})+'–'+fmt(end,{day:'numeric'})+fmt(end,{year:'numeric'}).replace(/^/,', '):fmt(wk0,{month:'short',day:'numeric'})+' – '+fmt(end,{month:'short',day:'numeric'});
+ $('wx').disabled=plus(wk0,7)>[plus(D.weeks.at(-1),6),...all.map(p=>p.d)].sort().at(-1);$('wp').disabled=wk0<=[sun(now.d),...all.map(p=>p.d)].sort()[0];
+ const cells=[h('span')],last=plus(D.weeks.at(-1),6);
+ for(let i=0;i<7;i++){const d=plus(wk0,i),b=h('button',{class:'dh2'+(d==now.d?' now':''),'aria-label':`Find ice on ${fmt(d,{weekday:'long',month:'long',day:'numeric'})}`,onclick(){F.day=d;shown=12;draw();location.hash='find';tab(false)}},fmt(d,{weekday:'short'}),h('b',{},fmt(d,{day:'numeric'})));b.disabled=d<now.d||d>last;cells.push(b)}
+ const hrs=h('div',{class:'hrs',style:`height:calc(var(--h)*${h1-h0})`,'aria-hidden':'true'});for(let k=h0+1;k<h1;k++)hrs.append(h('span',{style:'top:'+y(k*60)},`${k%12||12} ${k<12?'AM':'PM'}`));cells.push(hrs);
+ for(let i=0;i<7;i++){const d=plus(wk0,i),col=h('div',{class:'col'+(i%6?'':' we')}),E=W.filter(p=>p.d==d).sort((a,b)=>A(a)-A(b)||B(b)-B(a));
+  // overlapping sessions share the column side by side
+  let grp=[],gEnd=-1;const flush=()=>{const n=Math.max(0,...grp.map(x=>x[1]+1));for(const[p,l]of grp)col.append(h('button',{class:'ev'+(clash(p)||alertOf(p.r)?' bad':''),lang:'en',style:`top:${y(A(p))};height:calc(var(--h)*${(B(p)-A(p))/60});left:${l/n*100}%;width:${100/n}%`,'aria-label':`${span(A(p),B(p))}, ${p.n} at ${p.rn}`,onclick(){openK=p.k;detail();$('det').showModal()}},short(p.rn),h('small',{},span(A(p),B(p)).replace(/ (AM|PM)/g,''))));grp=[]};
+  const lanes=[];for(const p of E){if(A(p)>=gEnd){flush();lanes.length=0}let l=lanes.findIndex(e=>e<=A(p));if(l<0)l=lanes.length;lanes[l]=B(p);grp.push([p,l]);gEnd=Math.max(gEnd,B(p))}flush();
+  if(d==now.d&&now.m>=h0*60&&now.m<=h1*60)col.append(h('div',{class:'nl',style:'top:'+y(now.m)}));cells.push(col)}
+ $('grid').replaceChildren(...cells);$('we').firstChild.textContent=W.length?'Tap a session to change, remove or add it to Outlook. Tap a date to find more ice that day.':'Nothing saved this week. Tap a date to find ice that day.'}
+function detail(){const p=picks.get(openK);if(!p){openK=null;if($('det').open)$('det').close();return}$('dd').textContent=fmt(p.d,{weekday:'long',month:'long',day:'numeric'});$('db').replaceChildren(entry(p))}
+$('dx').onclick=()=>$('det').close();$('det').onclick=e=>{if(e.target==$('det'))$('det').close()};$('det').onclose=()=>{openK=null};
+$('wp').onclick=()=>{wk0=plus(wk0,-7);week()};$('wx').onclick=()=>{wk0=plus(wk0,7);week()};$('wn').onclick=()=>{wk0=sun(tor().d);week()};
+for(const[i,v]of[['vw','week'],['vl','list']])$(i).onclick=()=>{F.view=v;keep();mine()};
+function mine(){const wkv=F.view!='list';$('vw').setAttribute('aria-pressed',wkv);$('vl').setAttribute('aria-pressed',!wkv);$('week').hidden=!wkv;$('picks').hidden=wkv;if(wkv)week();if(openK)detail();
+const L=upcoming(),out=[];let last;$('n2').textContent='My schedule'+(L.length?` (${L.length})`:'');
+ for(const p of L){if(p.d!=last)out.push(h('h3',{class:'day'},fmt(last=p.d,{weekday:'long',month:'long',day:'numeric'})));out.push(entry(p))}
+ $('picks').replaceChildren(...(L.length?out:[h('p',{class:'empty'},'Nothing yet. Tap + beside a session in Find ice to add it.')]));$('ics').hidden=!L.length||!dl}
+let dl=null;
+const esc=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),stamp=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
+const fold=l=>{const e=new TextEncoder();let o='',n=0;for(const c of l){const b=e.encode(c).length;if(n+b>73){o+='\r\n ';n=1}o+=c;n+=b}return o};
+const ics=L=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rink planner//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...L.flatMap(p=>['BEGIN:VEVENT','UID:'+p.k+'@rink-planner','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(utc(p.d,A(p))),'DTEND:'+stamp(utc(p.d,B(p))),'SUMMARY:'+esc(p.n.replace(' (Unsupervised)','')+' at '+p.rn),'LOCATION:'+esc(`${p.rn}, ${p.ad}, Toronto`),'DESCRIPTION:'+esc(body(p)),'END:VEVENT']),'END:VCALENDAR',''].map(fold).join('\r\n');
+$('ics').onclick=async()=>{try{await dl.save({filename:'rink-schedule.ics',data:ics(upcoming())});$('msg').textContent='Open the file to add the sessions to your calendar.'}catch{$('msg').textContent='The file was not saved.'}};
+function draw(){days();[...$('types').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==F.type));$('starred').setAttribute('aria-pressed',F.starred);[...$('radius').children].forEach((b,i)=>b.setAttribute('aria-pressed',RD[i][0]==F.radius));list();mine()}
+const tab=m=>{$('find').hidden=m;$('mine').hidden=!m;$('n1').toggleAttribute('aria-current',0);$('n2').toggleAttribute('aria-current',0);$(m?'n2':'n1').setAttribute('aria-current','page');scrollTo(0,0)};
+const route=()=>tab(location.hash=='#mine');
+$('n1').onclick=()=>{location.hash='find';tab(false)};$('n2').onclick=()=>{location.hash='mine';tab(true)};addEventListener('hashchange',route);
+$('types').append(...TY.map(([n],i)=>h('button',{onclick(){F.type=i;shown=12;draw()}},n)));
+const box=(id,t,on,f)=>h('label',{},h('input',{type:'checkbox',id,checked:on,onchange(e){f(e.target.checked);shown=12;$('open').disabled=!F.ages.length;draw()}}),t);
+$('ages').append(...AG.map(([t],i)=>box('age'+i,t,F.ages.includes(i),on=>{F.ages=F.ages.filter(x=>x!=i);if(on)F.ages.push(i)})),box('open','Include all-ages sessions',F.open,on=>{F.open=on}));$('open').disabled=!F.ages.length;
+$('starred').onclick=()=>{F.starred=!F.starred;draw()};
+$('acct').value=LS.get('acct','office.com');$('acct').onchange=e=>{LS.set('acct',e.target.value);mine()};
+
+(async()=>{
+ try{const r=await fetch('rink-data.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json()}catch{$('count').textContent='The rink schedule did not load. Reload to try again.';return}
+ expand();
+ $('places').append(...[...PL.map(p=>p[0]),...D.rinks.map(r=>r.name).sort()].map(v=>h('option',{value:v})));where();$('place').value=F.loc.t=='your location'||F.loc.t=='Union Station'?'':F.loc.t;
+ for(const i of['time','q']){$(i).value=F[i];$(i).addEventListener('input',e=>{F[i]=e.target.value;shown=12;list()})}
+ const up=new Date(D.updated),old=(Date.now()-up)/864e5;
+ $('fresh').textContent=`City schedule as of ${up.toLocaleString('en-CA',{timeZone:'America/Toronto',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`+(old>2?`. That is ${old|0} days old, so check toronto.ca/skate`:'');
+ route();draw();
+ $('sync').textContent='Your schedule and filters are saved in this browser.';
+ dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'})),a=h('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};mine();
+})();
+}</script></body></html>
