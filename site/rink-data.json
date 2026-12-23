@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-23T13:02:34-05:00",
+"updated": "2026-12-23T15:15:14-05:00",
 "weeks": [
 "2026-12-21",
 "2026-12-28",
@@ -7,6 +7,70 @@
 "2027-01-11"
 ],
 "alerts": {
+"167": [
+"alert",
+"Ice Conditions"
+],
+"770": [
+"closed",
+"Ice Conditions"
+],
+"107": [
+"alert",
+"Ice Conditions"
+],
+"306": [
+"alert",
+"Ice Conditions"
+],
+"145": [
+"alert",
+"Ice Conditions"
+],
+"155": [
+"alert",
+"Ice Conditions"
+],
+"419": [
+"alert",
+"Ice Conditions"
+],
+"210": [
+"alert",
+"Ice Conditions"
+],
+"1860": [
+"alert",
+"Ice Conditions"
+],
+"2155": [
+"alert",
+"Ice Conditions"
+],
+"1500": [
+"alert",
+"Ice Conditions"
+],
+"327": [
+"alert",
+"Ice Conditions"
+],
+"343": [
+"alert",
+"Ice Conditions"
+],
+"70": [
+"alert",
+"Ice Conditions"
+],
+"7": [
+"alert",
+"Ice Conditions"
+],
+"1089": [
+"alert",
+"Ice Conditions"
+],
 "1053": [
 "closed",
 "Maintenance/Repairs"
